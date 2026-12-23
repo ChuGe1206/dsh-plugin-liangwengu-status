@@ -3,6 +3,22 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "description": "DSH plugin: Liang Wenfeng / Liang Wengu period indicator with a live Beijing clock and switch countdown.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "plugin",
+    "countdown"
+  ],
+  "homepage": "https://github.com/ChuGe1206/dsh-plugin-liangwengu-status#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChuGe1206/dsh-plugin-liangwengu-status.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ChuGe1206/dsh-plugin-liangwengu-status/issues"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
