@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Liang Wenfeng / Liang Wengu hours",
-    "description": "Shows the current Liang Wenfeng or Liang Wengu period in the session header with two original cartoon avatars and a hover tooltip for the next switch.",
+    "description": "Shows the current Liang Wenfeng or Liang Wengu period in the session header with two original cartoon avatars, a live Beijing clock, and a switch countdown.",
     "detail": "docs/DETAIL.md"
   }
 }
