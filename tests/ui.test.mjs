@@ -75,6 +75,30 @@ test('两个头像都是 64×64 的原创 SVG，并具有不同的主题和关�
   }
 });
 
+test('头像内的圆形装饰不会溢出背景圆和描边', () => {
+  const { portrait } = plugin.__internals;
+
+  for (const kind of ['feng', 'gu']) {
+    const violations = [];
+    const visit = (node) => {
+      if (!node || typeof node !== 'object') return;
+      if (node.type === 'circle') {
+        const { cx, cy, r = 0, strokeWidth = 0 } = node.props;
+        const distance = Math.hypot(cx - 32, cy - 32) + r + strokeWidth / 2;
+        if (distance > 31.15) violations.push({ kind, cx, cy, r, distance });
+      }
+      if (node.type === 'ellipse') {
+        const { cx, cy, rx, ry, strokeWidth = 0 } = node.props;
+        const distance = Math.hypot(cx - 32, cy - 32) + Math.max(rx, ry) + strokeWidth / 2;
+        if (distance > 31.15) violations.push({ kind, cx, cy, rx, ry, distance });
+      }
+      for (const child of node.props?.children ?? []) visit(child);
+    };
+    visit(portrait(kind));
+    assert.deepEqual(violations, [], `${kind} portrait has overflowing circles`);
+  }
+});
+
 test('apply 注册右上角插槽与双语文字', () => {
   let injectedKey = '';
   const registrations = [];

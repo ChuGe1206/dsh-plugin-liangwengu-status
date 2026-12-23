@@ -2,8 +2,8 @@
   <g class="lwg-icon" transform="translate(2 2) scale(.5)">
     <circle cx="32" cy="32" r="30" fill="#FFE1A6" stroke="#E89522" stroke-width="2.2"/>
     <g fill="none" stroke="#E99A15" stroke-width="1.5" stroke-linecap="round">
-      <circle cx="49" cy="15" r="4.2" fill="#FFCC45" stroke-width="1.1"/>
-      <path d="M49 9.4 V7.8 M54.4 15 H55.6 M51.9 18.9 L53 20 M46.1 18.9 L45 20"/>
+      <circle cx="49" cy="15.2" r="4" fill="#FFCC45" stroke-width="1.1"/>
+      <path d="M49 10.4 V9.8 M53.2 15.2 H54.3 M51.5 18.9 L52.2 19.5 M49 20.4 V21"/>
     </g>
     <path d="M17 56.5 Q21 49 28 49 L36 49 Q43 49 47 56.5 Z" fill="#2D3B52"/>
     <g>

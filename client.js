@@ -215,11 +215,11 @@ window.__ModuleLoader__.load({
       }),
       h('g', { key: 'sun', className: 'lwg-sun' },
         h('circle', {
-          cx: 49, cy: 15, r: 4.2,
+          cx: 49, cy: 15.2, r: 4,
           fill: '#FFCC45', stroke: '#E99A15', strokeWidth: 1.1,
         }),
         h('path', {
-          d: 'M49 9.4 V7.8 M54.4 15 H55.6 M51.9 18.9 L53 20 M46.1 18.9 L45 20',
+          d: 'M49 10.4 V9.8 M53.2 15.2 H54.3 M51.5 18.9 L52.2 19.5 M49 20.4 V21',
           fill: 'none', stroke: '#E99A15', strokeWidth: 1.5, strokeLinecap: 'round',
         }),
       ),
@@ -291,12 +291,12 @@ window.__ModuleLoader__.load({
       }),
       h('g', { key: 'moon', className: 'lwg-moon' },
         h('circle', {
-          cx: 49, cy: 14, r: 5,
+          cx: 47.5, cy: 13.8, r: 4.2,
           fill: '#FFF3C3', stroke: '#D8B963', strokeWidth: 0.9,
         }),
-        h('circle', { cx: 51.3, cy: 12.2, r: 4.3, fill: '#CFEAF0' }),
-        h('circle', { cx: 43.2, cy: 11, r: 0.9, fill: '#FFF9DD' }),
-        h('circle', { cx: 52, cy: 21, r: 0.7, fill: '#FFF9DD' }),
+        h('circle', { cx: 48.9, cy: 12.9, r: 2.6, fill: '#CFEAF0' }),
+        h('circle', { cx: 42.5, cy: 10.8, r: 0.8, fill: '#FFF9DD' }),
+        h('circle', { cx: 51.2, cy: 20.2, r: 0.65, fill: '#FFF9DD' }),
       ),
       h('path', {
         key: 'shoulders', className: 'lwg-shoulders',
@@ -342,33 +342,33 @@ window.__ModuleLoader__.load({
       h('g', { key: 'tea', className: 'lwg-tea' },
         h('g', { className: 'lwg-cup' },
           h('ellipse', {
-            cx: 46.25, cy: 46.5, rx: 4.75, ry: 1.35,
+            cx: 45, cy: 45, rx: 5, ry: 1.35,
             fill: '#FFFBF0', stroke: '#265763', strokeWidth: 1.3,
           }),
           h('path', {
-            d: 'M41.5 46.5 H51 V53.4 Q51 56 48.5 56 H44 Q41.5 56 41.5 53.4 Z',
+            d: 'M40 45 H50 V51.5 Q50 53.5 48 53.5 H42 Q40 53.5 40 51.5 Z',
             fill: '#FFF5DF', stroke: '#265763', strokeWidth: 1.5, strokeLinejoin: 'round',
           }),
           h('path', {
-            d: 'M51 49 H53 Q54.8 49 54.8 51 Q54.8 53.2 53 53.2 H51',
+            d: 'M50 47 H51.8 Q54 47 54 49.2 Q54 51.4 51.8 51.4 H50',
             fill: 'none', stroke: '#265763', strokeWidth: 1.5, strokeLinecap: 'round',
           }),
         ),
         h('g', { className: 'lwg-steam', fill: 'none', strokeLinecap: 'round' },
           h('path', {
-            d: 'M46.4 44.8 C45.5 43.1 47.4 42.3 46.5 40.3',
+            d: 'M43.8 43.6 C42.9 41.9 44.8 41.1 43.9 39.1',
             stroke: '#7AB7C1', strokeWidth: 2.4, strokeOpacity: 0.85,
           }),
           h('path', {
-            d: 'M49.6 44.8 C48.7 43.1 50.6 42.3 49.7 40.3',
+            d: 'M47.2 43.6 C46.3 41.9 48.2 41.1 47.3 39.1',
             stroke: '#7AB7C1', strokeWidth: 2.4, strokeOpacity: 0.85,
           }),
           h('path', {
-            d: 'M46.4 44.8 C45.5 43.1 47.4 42.3 46.5 40.3',
+            d: 'M43.8 43.6 C42.9 41.9 44.8 41.1 43.9 39.1',
             stroke: '#FFFFFF', strokeWidth: 1.2,
           }),
           h('path', {
-            d: 'M49.6 44.8 C48.7 43.1 50.6 42.3 49.7 40.3',
+            d: 'M47.2 43.6 C46.3 41.9 48.2 41.1 47.3 39.1',
             stroke: '#FFFFFF', strokeWidth: 1.2,
           }),
         ),
