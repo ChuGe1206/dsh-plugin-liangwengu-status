@@ -1,0 +1,3 @@
+- insert:
+    - id: liangwengu-status
+      name: '@local/liangwengu-status'
