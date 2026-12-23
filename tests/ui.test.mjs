@@ -184,6 +184,8 @@ test('apply 注册右上角插槽与双语文字', () => {
 
   const expectedKeys = [
     'slotLabel',
+    'name.feng',
+    'name.gu',
     'status.feng',
     'status.gu',
     'tooltip',
@@ -211,6 +213,7 @@ test('apply 注册右上角插槽与双语文字', () => {
   const zh = plugin.__internals.textsFor(now, 'zh', ctx.locale.bind('liangwengu'));
   assert.equal(zh.kind, 'feng');
   assert.equal(zh.status, '梁文峰时段');
+  assert.equal(zh.badgeLabel, '梁文峰');
   assert.equal(zh.time, '17:21:44');
   assert.equal(zh.countdown, '00:38:16');
   assert.equal(zh.clockLine, '当前时间：17:21:44');
@@ -218,7 +221,7 @@ test('apply 注册右上角插槽与双语文字', () => {
   assert.equal(zh.announcement, '当前是梁文峰时段。');
   assert.equal(
     zh.tooltip,
-    '北京时间 17:21:44 · 当前：梁文峰时段 · 距梁文谷时段还有 00:38:16 · 切换时间：12月23日 周三 18:00',
+    '当前时间 17:21:44 · 距离梁文谷时段还有 00:38:16',
   );
   assert.equal(
     zh.aria,
@@ -229,6 +232,7 @@ test('apply 注册右上角插槽与双语文字', () => {
   const en = plugin.__internals.textsFor(now, 'en', ctx.locale.bind('liangwengu'));
   assert.equal(en.kind, 'feng');
   assert.equal(en.status, 'Liang Wenfeng hours');
+  assert.equal(en.badgeLabel, 'Liang Wenfeng');
   assert.equal(en.time, '17:21:44');
   assert.equal(en.countdown, '00:38:16');
   assert.equal(en.clockLine, 'Current time: 17:21:44');
@@ -236,7 +240,7 @@ test('apply 注册右上角插槽与双语文字', () => {
   assert.equal(en.announcement, 'Current period: Liang Wenfeng hours.');
   assert.equal(
     en.tooltip,
-    'Beijing time 17:21:44 · Liang Wenfeng hours · Next switch in 00:38:16 → Liang Wengu hours (at Wed, Dec 23, 18:00)',
+    'Current time 17:21:44 · Next switch in 00:38:16 → Liang Wengu hours',
   );
   assert.equal(
     en.aria,
@@ -274,7 +278,7 @@ test('apply 注册右上角插槽与双语文字', () => {
   assert.equal(typeof badge.props.onKeyDown, 'function');
   assert.equal(badge.props['aria-expanded'], false);
   assert.equal(typeof badge.props['aria-controls'], 'string');
-  assert.match(badge.props.title, /^北京时间 17:21:44 · 当前：梁文峰时段 · /);
+  assert.equal(badge.props.title, '当前时间 17:21:44 · 距离梁文谷时段还有 00:38:16');
   assert.match(badge.props['aria-label'], /^北京时间17:21:44，当前是梁文峰时段。/);
   const [portraitSlot, label, metrics] = badge.props.children;
   assert.equal(portraitSlot.props.className, 'lwg-badge__portrait');
@@ -287,7 +291,7 @@ test('apply 注册右上角插槽与双语文字', () => {
   assert.equal(label.props['aria-hidden'], 'true');
   assert.equal(
     label.props.children[0],
-    badge.props['data-liangwengu-status'] === 'feng' ? '梁文峰时段' : '梁文谷时段',
+    badge.props['data-liangwengu-status'] === 'feng' ? '梁文峰' : '梁文谷',
   );
   assert.equal(metrics.props.className, 'lwg-badge__metrics');
   assert.equal(metrics.props['aria-hidden'], 'true');

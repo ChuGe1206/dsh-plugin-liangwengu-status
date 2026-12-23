@@ -128,10 +128,12 @@ window.__ModuleLoader__.load({
     const DICTIONARIES = {
       zh: {
         slotLabel: '梁文峰 / 梁文谷时段',
+        'name.feng': '梁文峰',
+        'name.gu': '梁文谷',
         'status.feng': '梁文峰时段',
         'status.gu': '梁文谷时段',
         'aria.status': '当前是{status}。',
-        tooltip: '北京时间 {time} · 当前：{status} · 距{next}还有 {countdown} · 切换时间：{when}',
+        tooltip: '当前时间 {time} · 距离{nextName}时段还有 {countdown}',
         'aria.current': '北京时间{time}，当前是{status}。距离{next}还有{countdown}，切换时间：{when}。',
         'hint.feng': '高峰时段',
         'hint.gu': '空闲时段',
@@ -143,10 +145,12 @@ window.__ModuleLoader__.load({
       },
       en: {
         slotLabel: 'Liang Wenfeng / Liang Wengu hours',
+        'name.feng': 'Liang Wenfeng',
+        'name.gu': 'Liang Wengu',
         'status.feng': 'Liang Wenfeng hours',
         'status.gu': 'Liang Wengu hours',
         'aria.status': 'Current period: {status}.',
-        tooltip: 'Beijing time {time} · {status} · Next switch in {countdown} → {next} (at {when})',
+        tooltip: 'Current time {time} · Next switch in {countdown} → {next}',
         'aria.current': 'Beijing time {time}. Current period: {status}. Next switch in {countdown} → {next}, at {when}.',
         'hint.feng': 'Peak hours',
         'hint.gu': 'Off-peak hours',
@@ -166,9 +170,14 @@ window.__ModuleLoader__.load({
       return t(kind === 'feng' ? 'status.feng' : 'status.gu');
     }
 
+    function nameFor(kind, t) {
+      return t(kind === 'feng' ? 'name.feng' : 'name.gu');
+    }
+
     function textsFor(nowMs, locale, t) {
       const current = statusAt(nowMs);
       const currentLabel = labelFor(current.kind, t);
+      const badgeLabel = nameFor(current.kind, t);
       const announcement = fillTemplate(t('aria.status'), { status: currentLabel });
       const hint = `${t(current.kind === 'feng' ? 'hint.feng' : 'hint.gu')} · ${t('hint.beijing')}`;
       const time = formatClock(nowMs);
@@ -177,6 +186,7 @@ window.__ModuleLoader__.load({
       if (!next) {
         return {
           kind: current.kind,
+          badgeLabel,
           status: currentLabel,
           tooltip: currentLabel,
           aria: currentLabel,
@@ -191,6 +201,7 @@ window.__ModuleLoader__.load({
       }
       const values = {
         status: currentLabel,
+        nextName: nameFor(next.kind, t),
         time,
         countdown,
         when: formatSwitchTime(next.at, locale),
@@ -198,6 +209,7 @@ window.__ModuleLoader__.load({
       };
       return {
         kind: current.kind,
+        badgeLabel,
         status: currentLabel,
         tooltip: fillTemplate(t('tooltip'), values),
         aria: fillTemplate(t('aria.current'), values),
@@ -695,7 +707,7 @@ window.__ModuleLoader__.load({
           h('span', {
             className: 'lwg-badge__label',
             'aria-hidden': 'true',
-          }, copy.status),
+          }, copy.badgeLabel),
           h('span', {
             className: 'lwg-badge__metrics',
             'aria-hidden': 'true',
