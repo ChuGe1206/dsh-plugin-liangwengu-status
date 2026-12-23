@@ -8,6 +8,7 @@ window.__ModuleLoader__.load({
     const DAY_MS = 24 * 60 * MINUTE_MS;
     const BEIJING_OFFSET_MS = 8 * 60 * MINUTE_MS;
     const MAX_LOOKAHEAD_MINUTES = 31 * 24 * 60;
+    const TICK_MS = 1000;
 
     // Official days off published by the State Council. Weekends are already
     // off-peak, but keeping the whole range makes the source easy to audit.
@@ -52,6 +53,7 @@ window.__ModuleLoader__.load({
       const day = date.getUTCDate();
       const hour = date.getUTCHours();
       const minute = date.getUTCMinutes();
+      const second = date.getUTCSeconds();
       const weekday = date.getUTCDay();
       return {
         year,
@@ -59,6 +61,7 @@ window.__ModuleLoader__.load({
         day,
         hour,
         minute,
+        second,
         weekday,
         minuteOfDay: hour * 60 + minute,
         dateKey: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
@@ -108,29 +111,48 @@ window.__ModuleLoader__.load({
       return `${WEEKDAYS_EN[parts.weekday]}, ${MONTHS_EN[parts.month - 1]} ${parts.day}, ${time}`;
     }
 
+    function formatClock(ms) {
+      const parts = beijingParts(ms);
+      return `${two(parts.hour)}:${two(parts.minute)}:${two(parts.second)}`;
+    }
+
+    function formatCountdown(targetMs, nowMs) {
+      const totalSeconds = Math.max(0, Math.ceil((targetMs - nowMs) / 1000));
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(hours).padStart(2, '0')}:${two(minutes)}:${two(seconds)}`;
+    }
+
     const NAMESPACE = 'liangwengu';
     const DICTIONARIES = {
       zh: {
         slotLabel: '梁文峰 / 梁文谷时段',
         'status.feng': '梁文峰时段',
         'status.gu': '梁文谷时段',
-        tooltip: '当前：{status} · 下次切换：{when} → {next}',
-        'aria.current': '当前是{status}。下次切换：{when}，切换到{next}。',
+        tooltip: '北京时间 {time} · 当前：{status} · 距{next}还有 {countdown} · 切换时间：{when}',
+        'aria.current': '北京时间{time}，当前是{status}。距离{next}还有{countdown}，切换时间：{when}。',
         'hint.feng': '高峰时段',
         'hint.gu': '空闲时段',
         'hint.beijing': '北京时间',
         nextSwitch: '下次切换：{when} → {next}',
+        clock: '当前时间：{time}',
+        countdown: '距切换：{countdown}',
+        countdownShort: '距切换',
       },
       en: {
         slotLabel: 'Liang Wenfeng / Liang Wengu hours',
         'status.feng': 'Liang Wenfeng hours',
         'status.gu': 'Liang Wengu hours',
-        tooltip: 'Now: {status} · Next switch: {when} → {next}',
-        'aria.current': 'Current period: {status}. Next switch: {when}, to {next}.',
+        tooltip: 'Beijing time {time} · {status} · Next switch in {countdown} → {next} (at {when})',
+        'aria.current': 'Beijing time {time}. Current period: {status}. Next switch in {countdown} → {next}, at {when}.',
         'hint.feng': 'Peak hours',
         'hint.gu': 'Off-peak hours',
         'hint.beijing': 'Beijing time',
         nextSwitch: 'Next switch: {when} → {next}',
+        clock: 'Current time: {time}',
+        countdown: 'Switch in: {countdown}',
+        countdownShort: 'Switch in',
       },
     };
 
@@ -146,7 +168,9 @@ window.__ModuleLoader__.load({
       const current = statusAt(nowMs);
       const currentLabel = labelFor(current.kind, t);
       const hint = `${t(current.kind === 'feng' ? 'hint.feng' : 'hint.gu')} · ${t('hint.beijing')}`;
+      const time = formatClock(nowMs);
       const next = nextSwitch(nowMs);
+      const countdown = next ? formatCountdown(next.at, nowMs) : '--:--:--';
       if (!next) {
         return {
           kind: current.kind,
@@ -155,10 +179,16 @@ window.__ModuleLoader__.load({
           aria: currentLabel,
           hint,
           nextLine: currentLabel,
+          time,
+          countdown,
+          clockLine: fillTemplate(t('clock'), { time }),
+          countdownLine: fillTemplate(t('countdown'), { countdown }),
         };
       }
       const values = {
         status: currentLabel,
+        time,
+        countdown,
         when: formatSwitchTime(next.at, locale),
         next: labelFor(next.kind, t),
       };
@@ -169,6 +199,10 @@ window.__ModuleLoader__.load({
         aria: fillTemplate(t('aria.current'), values),
         hint,
         nextLine: fillTemplate(t('nextSwitch'), values),
+        time,
+        countdown,
+        clockLine: fillTemplate(t('clock'), { time }),
+        countdownLine: fillTemplate(t('countdown'), { countdown }),
       };
     }
 
@@ -446,6 +480,31 @@ window.__ModuleLoader__.load({
 .lwg-badge__label {
   letter-spacing: .01em;
 }
+.lwg-badge__metrics {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 1px;
+  padding-left: 7px;
+  border-left: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.lwg-badge__clock {
+  white-space: nowrap;
+}
+.lwg-badge__countdown {
+  color: var(--dsw-alias-label-primary);
+  white-space: nowrap;
+}
+.lwg-badge__countdown::before {
+  content: '·';
+  margin-right: 5px;
+  color: var(--dsw-alias-label-secondary);
+  opacity: .55;
+}
 .lwg-sr-only {
   position: absolute;
   width: 1px;
@@ -494,6 +553,15 @@ window.__ModuleLoader__.load({
 .lwg-popover__hint {
   color: var(--dsw-alias-label-secondary);
 }
+.lwg-popover__clock {
+  color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.lwg-popover__countdown {
+  color: var(--dsw-alias-label-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
 .lwg-popover__next {
   font-variant-numeric: tabular-nums;
 }
@@ -504,6 +572,16 @@ window.__ModuleLoader__.load({
 }
 @media (prefers-reduced-motion: reduce) {
   .lwg-badge__portrait { animation: none; }
+}
+@container (max-width: 1020px) {
+  .lwg-badge__countdown {
+    display: none;
+  }
+}
+@container (max-width: 840px) {
+  .lwg-badge__metrics {
+    display: none;
+  }
 }
 @container (max-width: 640px) {
   .lwg-badge {
@@ -531,12 +609,20 @@ window.__ModuleLoader__.load({
         const popoverId = `lwg-status-popover-${reactId}`;
 
         React.useEffect(() => {
-          const timer = setInterval(() => setNowMs(Date.now()), 15000);
+          const tick = () => setNowMs(Date.now());
+          const timer = setInterval(tick, TICK_MS);
+          const onVisibilityChange = () => {
+            if (!document.hidden) tick();
+          };
+          document.addEventListener('visibilitychange', onVisibilityChange);
+          window.addEventListener('focus', tick);
           const unsubscribe = ctx.locale.subscribe(() => {
             setLocale(ctx.locale.getLocale().active);
           });
           return () => {
             clearInterval(timer);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+            window.removeEventListener('focus', tick);
             unsubscribe();
           };
         }, []);
@@ -573,6 +659,8 @@ window.__ModuleLoader__.load({
           },
           h('span', { className: 'lwg-popover__title' }, copy.status),
           h('span', { className: 'lwg-popover__hint' }, copy.hint),
+          h('span', { className: 'lwg-popover__clock' }, copy.clockLine),
+          h('span', { className: 'lwg-popover__countdown' }, copy.countdownLine),
           h('span', { className: 'lwg-popover__next' }, copy.nextLine)))
           : null;
 
@@ -602,7 +690,15 @@ window.__ModuleLoader__.load({
           h('span', {
             className: 'lwg-badge__label',
             'aria-hidden': 'true',
-          }, copy.status)),
+          }, copy.status),
+          h('span', {
+            className: 'lwg-badge__metrics',
+            'aria-hidden': 'true',
+          },
+          h('span', { className: 'lwg-badge__clock' }, copy.time),
+          h('span', {
+            className: 'lwg-badge__countdown',
+          }, `${t('countdownShort')} ${copy.countdown}`))),
           h('span', {
             key: 'live',
             className: 'lwg-sr-only',
@@ -628,6 +724,9 @@ window.__ModuleLoader__.load({
         statusAt,
         nextSwitch,
         formatSwitchTime,
+        formatClock,
+        formatCountdown,
+        TICK_MS,
         textsFor,
         portrait,
       },

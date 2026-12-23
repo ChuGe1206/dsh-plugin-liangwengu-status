@@ -133,4 +133,7 @@ test('Client 不发起网络请求、不读会话内容，也不直接写 DOM', 
   assert.match(source, /conversation\.session\.header\.utilities/);
   assert.match(source, /id:\s*'@local\/liangwengu-status'/);
   assert.match(source, /ctx\.slots\.register/);
+  assert.match(source, /setInterval\(tick,\s*TICK_MS\)/);
+  assert.match(source, /document\.addEventListener\('visibilitychange'/);
+  assert.match(source, /window\.addEventListener\('focus', tick\)/);
 });

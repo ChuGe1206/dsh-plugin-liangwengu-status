@@ -34,7 +34,7 @@ async function loadPlugin() {
 }
 
 const plugin = await loadPlugin();
-const { statusAt, nextSwitch, formatSwitchTime } = plugin.__internals;
+const { statusAt, nextSwitch, formatSwitchTime, formatClock, formatCountdown } = plugin.__internals;
 
 test('工作日只在 09:00–12:00 和 14:00–18:00 处于梁文峰时段', () => {
   const cases = [
@@ -115,4 +115,38 @@ test('切换时间格式同时支持中文和英文', () => {
   const at = Date.parse('2026-12-23T18:00:00+08:00');
   assert.equal(formatSwitchTime(at, 'zh'), '12月23日 周三 18:00');
   assert.equal(formatSwitchTime(at, 'en'), 'Wed, Dec 23, 18:00');
+});
+
+test('当前时刻按北京时间显示到秒，与输入时区无关', () => {
+  assert.equal(formatClock(Date.parse('2026-12-23T17:42:08+08:00')), '17:42:08');
+  assert.equal(formatClock(Date.parse('2026-12-23T17:42:08.900+08:00')), '17:42:08');
+  assert.equal(formatClock(Date.parse('2026-12-23T09:05:00Z')), '17:05:00');
+  assert.equal(formatClock(Date.parse('2026-12-23T16:00:00Z')), '00:00:00');
+});
+
+test('切换倒计时使用向上取整的完整秒数，并支持超过 24 小时', () => {
+  assert.equal(
+    formatCountdown(Date.parse('2026-12-23T18:00:00+08:00'), Date.parse('2026-12-23T17:42:08+08:00')),
+    '00:17:52',
+  );
+  assert.equal(
+    formatCountdown(Date.parse('2026-12-23T18:00:00+08:00'), Date.parse('2026-12-23T17:59:59.001+08:00')),
+    '00:00:01',
+  );
+  assert.equal(
+    formatCountdown(Date.parse('2026-12-23T18:00:00+08:00'), Date.parse('2026-12-23T18:00:00+08:00')),
+    '00:00:00',
+  );
+  assert.equal(
+    formatCountdown(Date.parse('2026-12-24T18:00:00+08:00'), Date.parse('2026-12-23T17:42:08+08:00')),
+    '24:17:52',
+  );
+  assert.equal(
+    formatCountdown(Date.parse('2026-12-23T17:00:00+08:00'), Date.parse('2026-12-23T18:00:00+08:00')),
+    '00:00:00',
+  );
+});
+
+test('倒计时每秒刷新', () => {
+  assert.equal(plugin.__internals.TICK_MS, 1000);
 });

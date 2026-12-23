@@ -192,6 +192,9 @@ test('apply 注册右上角插槽与双语文字', () => {
     'hint.gu',
     'hint.beijing',
     'nextSwitch',
+    'clock',
+    'countdown',
+    'countdownShort',
   ];
   for (const locale of ['zh', 'en']) {
     const dict = dictionaries.liangwengu?.[locale];
@@ -207,24 +210,47 @@ test('apply 注册右上角插槽与双语文字', () => {
   const zh = plugin.__internals.textsFor(now, 'zh', ctx.locale.bind('liangwengu'));
   assert.equal(zh.kind, 'feng');
   assert.equal(zh.status, '梁文峰时段');
-  assert.equal(zh.tooltip, '当前：梁文峰时段 · 下次切换：12月23日 周三 18:00 → 梁文谷时段');
-  assert.equal(zh.aria, '当前是梁文峰时段。下次切换：12月23日 周三 18:00，切换到梁文谷时段。');
+  assert.equal(zh.time, '17:21:44');
+  assert.equal(zh.countdown, '00:38:16');
+  assert.equal(zh.clockLine, '当前时间：17:21:44');
+  assert.equal(zh.countdownLine, '距切换：00:38:16');
+  assert.equal(
+    zh.tooltip,
+    '北京时间 17:21:44 · 当前：梁文峰时段 · 距梁文谷时段还有 00:38:16 · 切换时间：12月23日 周三 18:00',
+  );
+  assert.equal(
+    zh.aria,
+    '北京时间17:21:44，当前是梁文峰时段。距离梁文谷时段还有00:38:16，切换时间：12月23日 周三 18:00。',
+  );
 
   activeLocale = 'en';
   const en = plugin.__internals.textsFor(now, 'en', ctx.locale.bind('liangwengu'));
   assert.equal(en.kind, 'feng');
   assert.equal(en.status, 'Liang Wenfeng hours');
-  assert.equal(en.tooltip, 'Now: Liang Wenfeng hours · Next switch: Wed, Dec 23, 18:00 → Liang Wengu hours');
-  assert.equal(en.aria, 'Current period: Liang Wenfeng hours. Next switch: Wed, Dec 23, 18:00, to Liang Wengu hours.');
+  assert.equal(en.time, '17:21:44');
+  assert.equal(en.countdown, '00:38:16');
+  assert.equal(en.clockLine, 'Current time: 17:21:44');
+  assert.equal(en.countdownLine, 'Switch in: 00:38:16');
+  assert.equal(
+    en.tooltip,
+    'Beijing time 17:21:44 · Liang Wenfeng hours · Next switch in 00:38:16 → Liang Wengu hours (at Wed, Dec 23, 18:00)',
+  );
+  assert.equal(
+    en.aria,
+    'Beijing time 17:21:44. Current period: Liang Wenfeng hours. Next switch in 00:38:16 → Liang Wengu hours, at Wed, Dec 23, 18:00.',
+  );
 
   for (const copy of [zh, en]) {
     assert.doesNotMatch(copy.tooltip, /\{[^}]+\}/);
     assert.doesNotMatch(copy.aria, /\{[^}]+\}/);
     assert.doesNotMatch(copy.nextLine, /\{[^}]+\}/);
+    assert.doesNotMatch(copy.clockLine, /\{[^}]+\}/);
+    assert.doesNotMatch(copy.countdownLine, /\{[^}]+\}/);
   }
 
   activeLocale = 'zh';
   fakeReact.resetHooks();
+  fakeReact.__stateOverrides = [now, 'zh', false];
   const fakeProps = { useDocumentPortal: () => 'Portal' };
   const rendered = registrations[0].component(fakeProps);
   assert.equal(rendered.type, 'Fragment');
@@ -232,6 +258,8 @@ test('apply 注册右上角插槽与双语文字', () => {
   assert.equal(styleElement.type, 'style');
   const css = styleElement.props.children.join('');
   assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /@container \(max-width: 1020px\)[\s\S]*?\.lwg-badge__countdown\s*\{\s*display:\s*none;/);
+  assert.match(css, /@container \(max-width: 840px\)[\s\S]*?\.lwg-badge__metrics\s*\{\s*display:\s*none;/);
   assert.match(css, /@container \(max-width: 640px\)[\s\S]*?\.lwg-badge__label\s*\{\s*display:\s*none;/);
   assert.equal(badge.type, 'button');
   assert.equal(badge.props.type, 'button');
@@ -240,9 +268,9 @@ test('apply 注册右上角插槽与双语文字', () => {
   assert.equal(typeof badge.props.onKeyDown, 'function');
   assert.equal(badge.props['aria-expanded'], false);
   assert.equal(typeof badge.props['aria-controls'], 'string');
-  assert.match(badge.props.title, /^当前：梁文(?:峰|谷)时段 · 下次切换：/);
-  assert.match(badge.props['aria-label'], /^当前是梁文(?:峰|谷)时段。下次切换：/);
-  const [portraitSlot, label] = badge.props.children;
+  assert.match(badge.props.title, /^北京时间 17:21:44 · 当前：梁文峰时段 · /);
+  assert.match(badge.props['aria-label'], /^北京时间17:21:44，当前是梁文峰时段。/);
+  const [portraitSlot, label, metrics] = badge.props.children;
   assert.equal(portraitSlot.props.className, 'lwg-badge__portrait');
   const portraitElement = portraitSlot.props.children[0];
   assert.equal(portraitElement.type, 'svg');
@@ -255,11 +283,18 @@ test('apply 注册右上角插槽与双语文字', () => {
     label.props.children[0],
     badge.props['data-liangwengu-status'] === 'feng' ? '梁文峰时段' : '梁文谷时段',
   );
+  assert.equal(metrics.props.className, 'lwg-badge__metrics');
+  assert.equal(metrics.props['aria-hidden'], 'true');
+  const [clockSlot, countdownSlot] = metrics.props.children;
+  assert.equal(clockSlot.props.className, 'lwg-badge__clock');
+  assert.equal(clockSlot.props.children[0], '17:21:44');
+  assert.equal(countdownSlot.props.className, 'lwg-badge__countdown');
+  assert.equal(countdownSlot.props.children[0], '距切换 00:38:16');
   assert.equal(liveRegion.props['aria-live'], 'polite');
   assert.equal(liveRegion.props.children[0], badge.props['aria-label']);
 
   fakeReact.resetHooks();
-  fakeReact.__stateOverrides = [Date.parse('2026-12-23T17:21:44+08:00'), 'zh', true];
+  fakeReact.__stateOverrides = [now, 'zh', true];
   const opened = registrations[0].component(fakeProps);
   const portal = opened.props.children.find((child) => child?.type === 'Portal');
   assert.ok(portal, 'opened badge must render its hint through the document portal');
@@ -268,8 +303,10 @@ test('apply 注册右上角插槽与双语文字', () => {
   assert.equal(popover.props.id, badge.props['aria-controls']);
   assert.match(popover.props.style.positionAnchor, /^--lwg-/);
   assert.equal(popover.props.style.positionAnchor, badge.props.style.anchorName);
-  const [title, hint, nextLine] = popover.props.children;
+  const [title, hint, clockLine, countdownLine, nextLine] = popover.props.children;
   assert.equal(title.props.children[0], '梁文峰时段');
   assert.equal(hint.props.children[0], '高峰时段 · 北京时间');
+  assert.equal(clockLine.props.children[0], '当前时间：17:21:44');
+  assert.equal(countdownLine.props.children[0], '距切换：00:38:16');
   assert.equal(nextLine.props.children[0], '下次切换：12月23日 周三 18:00 → 梁文谷时段');
 });
