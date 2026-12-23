@@ -187,4 +187,28 @@ test('apply 注册右上角插槽与双语文字', () => {
     assert.doesNotMatch(copy.tooltip, /\{[^}]+\}/);
     assert.doesNotMatch(copy.aria, /\{[^}]+\}/);
   }
+
+  activeLocale = 'zh';
+  const rendered = registrations[0].component();
+  assert.equal(rendered.type, 'Fragment');
+  const [styleElement, badge] = rendered.props.children;
+  assert.equal(styleElement.type, 'style');
+  assert.match(styleElement.props.children.join(''), /prefers-reduced-motion/);
+  assert.equal(badge.type, 'span');
+  assert.equal(badge.props.role, 'status');
+  assert.match(badge.props.title, /^当前：梁文(?:峰|谷)时段 · 下次切换：/);
+  assert.match(badge.props['aria-label'], /^当前是梁文(?:峰|谷)时段。下次切换：/);
+  const [portraitSlot, label] = badge.props.children;
+  assert.equal(portraitSlot.props.className, 'lwg-badge__portrait');
+  const portraitElement = portraitSlot.props.children[0];
+  assert.equal(portraitElement.type, 'svg');
+  assert.equal(
+    portraitElement.props['data-portrait'],
+    badge.props['data-liangwengu-status'],
+  );
+  assert.equal(label.props['aria-hidden'], 'true');
+  assert.equal(
+    label.props.children[0],
+    badge.props['data-liangwengu-status'] === 'feng' ? '梁文峰时段' : '梁文谷时段',
+  );
 });
