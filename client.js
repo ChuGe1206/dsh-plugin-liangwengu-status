@@ -108,6 +108,382 @@ window.__ModuleLoader__.load({
       return `${WEEKDAYS_EN[parts.weekday]}, ${MONTHS_EN[parts.month - 1]} ${parts.day}, ${time}`;
     }
 
+    const NAMESPACE = 'liangwengu';
+    const DICTIONARIES = {
+      zh: {
+        slotLabel: '梁文峰 / 梁文谷时段',
+        'status.feng': '梁文峰时段',
+        'status.gu': '梁文谷时段',
+        tooltip: '当前：{status} · 下次切换：{when} → {next}',
+        'aria.current': '当前是{status}。下次切换：{when}，切换到{next}。',
+      },
+      en: {
+        slotLabel: 'Liang Wenfeng / Liang Wengu hours',
+        'status.feng': 'Liang Wenfeng hours',
+        'status.gu': 'Liang Wengu hours',
+        tooltip: 'Now: {status} · Next switch: {when} → {next}',
+        'aria.current': 'Current period: {status}. Next switch: {when}, to {next}.',
+      },
+    };
+
+    function fillTemplate(template, values) {
+      return String(template).replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
+    }
+
+    function labelFor(kind, t) {
+      return t(kind === 'feng' ? 'status.feng' : 'status.gu');
+    }
+
+    function textsFor(nowMs, locale, t) {
+      const current = statusAt(nowMs);
+      const currentLabel = labelFor(current.kind, t);
+      const next = nextSwitch(nowMs);
+      if (!next) {
+        return {
+          kind: current.kind,
+          status: currentLabel,
+          tooltip: currentLabel,
+          aria: currentLabel,
+        };
+      }
+      const values = {
+        status: currentLabel,
+        when: formatSwitchTime(next.at, locale),
+        next: labelFor(next.kind, t),
+      };
+      return {
+        kind: current.kind,
+        status: currentLabel,
+        tooltip: fillTemplate(t('tooltip'), values),
+        aria: fillTemplate(t('aria.current'), values),
+      };
+    }
+
+    const SKIN = '#F6C9A5';
+    const SKIN_EDGE = '#9B5C3E';
+    const HAIR = '#252B35';
+    const FRAME = '#1F2630';
+
+    function faceGroup() {
+      return h('g', { key: 'face', className: 'lwg-face' },
+        h('ellipse', {
+          cx: 32, cy: 36, rx: 16, ry: 17,
+          fill: SKIN, stroke: SKIN_EDGE, strokeWidth: 1.2,
+        }),
+        h('circle', {
+          cx: 15.5, cy: 37, r: 3.1,
+          fill: SKIN, stroke: SKIN_EDGE, strokeWidth: 1.1,
+        }),
+        h('circle', {
+          cx: 48.5, cy: 37, r: 3.1,
+          fill: SKIN, stroke: SKIN_EDGE, strokeWidth: 1.1,
+        }),
+      );
+    }
+
+    function glassesGroup() {
+      const lens = {
+        fill: '#FFFFFF', fillOpacity: 0.34, stroke: FRAME, strokeWidth: 2.2,
+      };
+      const frame = {
+        fill: 'none', stroke: FRAME, strokeWidth: 2.2, strokeLinecap: 'round',
+      };
+      return h('g', { key: 'glasses', className: 'lwg-glasses' },
+        h('rect', { ...lens, x: 17.2, y: 33.2, width: 13.2, height: 10.2, rx: 3.6 }),
+        h('rect', { ...lens, x: 33.6, y: 33.2, width: 13.2, height: 10.2, rx: 3.6 }),
+        h('path', { ...frame, d: 'M30.4 37.8 Q32 36.3 33.6 37.8' }),
+        h('path', { ...frame, d: 'M17.2 37.8 L15.6 37.5' }),
+        h('path', { ...frame, d: 'M46.8 37.8 L48.4 37.5' }),
+      );
+    }
+
+    function fengPortrait() {
+      return h('svg', {
+        xmlns: 'http://www.w3.org/2000/svg',
+        viewBox: '0 0 64 64',
+        width: 26,
+        height: 26,
+        'aria-hidden': 'true',
+        focusable: 'false',
+        'data-portrait': 'feng',
+        className: 'lwg-portrait lwg-portrait--feng',
+        style: { display: 'block' },
+      },
+      h('circle', {
+        key: 'bg', cx: 32, cy: 32, r: 30,
+        fill: '#FFE1A6', stroke: '#E89522', strokeWidth: 2.2,
+      }),
+      h('g', { key: 'sun', className: 'lwg-sun' },
+        h('circle', {
+          cx: 49, cy: 15, r: 4.2,
+          fill: '#FFCC45', stroke: '#E99A15', strokeWidth: 1.1,
+        }),
+        h('path', {
+          d: 'M49 9.4 V7.8 M54.4 15 H55.6 M51.9 18.9 L53 20 M46.1 18.9 L45 20',
+          fill: 'none', stroke: '#E99A15', strokeWidth: 1.5, strokeLinecap: 'round',
+        }),
+      ),
+      h('path', {
+        key: 'shoulders', className: 'lwg-shoulders',
+        d: 'M17 56.5 Q21 49 28 49 L36 49 Q43 49 47 56.5 Z',
+        fill: '#2D3B52',
+      }),
+      faceGroup(),
+      h('path', {
+        key: 'hair',
+        className: 'lwg-hair',
+        d: 'M15.5 38 C14.7 29 16.3 21.5 20.3 11.5 C21 17.5 23.8 20 25 18.5 C26.5 14.5 28 9 30.2 5.8 C32.3 10.5 33.5 16.2 34.8 20.2 C37.5 16 39.8 11.5 42.4 9 C44 14.4 45.2 18 46.7 19 C48.1 24 49 30 48.5 38 C46 32.5 42 28.5 32 28.5 C22 28.5 18 32.5 15.5 38 Z',
+        fill: HAIR,
+      }),
+      glassesGroup(),
+      h('g', { key: 'expression', className: 'lwg-expression' },
+        h('path', {
+          d: 'M19.5 31 Q23.4 27.8 27 30',
+          fill: 'none', stroke: HAIR, strokeWidth: 1.9, strokeLinecap: 'round',
+        }),
+        h('path', {
+          d: 'M37 30 Q40.6 27.8 44.5 31',
+          fill: 'none', stroke: HAIR, strokeWidth: 1.9, strokeLinecap: 'round',
+        }),
+        h('circle', { cx: 23.8, cy: 39.3, r: 2.2, fill: '#1D232C' }),
+        h('circle', { cx: 40.2, cy: 39.3, r: 2.2, fill: '#1D232C' }),
+        h('circle', { cx: 23.1, cy: 38.5, r: 0.75, fill: '#FFFFFF' }),
+        h('circle', { cx: 39.5, cy: 38.5, r: 0.75, fill: '#FFFFFF' }),
+        h('circle', { cx: 21.2, cy: 45.8, r: 2.3, fill: '#F1916D', fillOpacity: 0.42 }),
+        h('circle', { cx: 42.8, cy: 45.8, r: 2.3, fill: '#F1916D', fillOpacity: 0.42 }),
+        h('path', {
+          d: 'M32.1 40.8 Q31.2 43 32.7 43.5',
+          fill: 'none', stroke: '#BC7C59', strokeWidth: 1.25, strokeLinecap: 'round',
+        }),
+        h('path', {
+          d: 'M25.7 45.4 Q32 51.6 38.3 45.4 Q32 47.4 25.7 45.4 Z',
+          fill: '#7A2D2D', stroke: '#632324', strokeWidth: 1.3, strokeLinejoin: 'round',
+        }),
+        h('path', {
+          d: 'M27.3 45.9 Q32 47.8 36.7 45.9 L35.8 47.9 Q32 49 28.2 47.9 Z',
+          fill: '#FFF8EA',
+        }),
+      ),
+      h('path', {
+        key: 'sparkle',
+        className: 'lwg-sparkle',
+        d: 'M53 24 L54 22 L55 24 L57 25 L55 26 L54 28 L53 26 L51 25 Z',
+        fill: '#FFD34D', stroke: '#E99A15', strokeWidth: 0.6, strokeLinejoin: 'round',
+      }),
+      );
+    }
+
+    function guPortrait() {
+      return h('svg', {
+        xmlns: 'http://www.w3.org/2000/svg',
+        viewBox: '0 0 64 64',
+        width: 26,
+        height: 26,
+        'aria-hidden': 'true',
+        focusable: 'false',
+        'data-portrait': 'gu',
+        className: 'lwg-portrait lwg-portrait--gu',
+        style: { display: 'block' },
+      },
+      h('circle', {
+        key: 'bg', cx: 32, cy: 32, r: 30,
+        fill: '#CFEAF0', stroke: '#5195A4', strokeWidth: 2.2,
+      }),
+      h('g', { key: 'moon', className: 'lwg-moon' },
+        h('circle', {
+          cx: 49, cy: 14, r: 5,
+          fill: '#FFF3C3', stroke: '#D8B963', strokeWidth: 0.9,
+        }),
+        h('circle', { cx: 51.3, cy: 12.2, r: 4.3, fill: '#CFEAF0' }),
+        h('circle', { cx: 43.2, cy: 11, r: 0.9, fill: '#FFF9DD' }),
+        h('circle', { cx: 52, cy: 21, r: 0.7, fill: '#FFF9DD' }),
+      ),
+      h('path', {
+        key: 'shoulders', className: 'lwg-shoulders',
+        d: 'M17 56.5 Q21 49 28 49 L36 49 Q43 49 47 56.5 Z',
+        fill: '#2A5867',
+      }),
+      faceGroup(),
+      h('path', {
+        key: 'hair',
+        className: 'lwg-hair',
+        d: 'M15.5 38 C15 29 17.2 21 22.5 18 C27 15.5 30.2 19 32 23.5 C33.8 19 37 15.5 41.5 18 C46.8 21 49 29 48.5 38 C45.2 33.2 42.4 30.2 39.5 28.5 C36.9 27 34.2 28 32 31.5 C29.8 28 27.1 27 24.5 28.5 C21.6 30.2 18.8 33.2 15.5 38 Z',
+        fill: HAIR,
+      }),
+      glassesGroup(),
+      h('g', { key: 'expression', className: 'lwg-expression' },
+        h('path', {
+          d: 'M19.5 31.2 Q23.4 30.2 27 31',
+          fill: 'none', stroke: HAIR, strokeWidth: 1.8, strokeLinecap: 'round',
+        }),
+        h('path', {
+          d: 'M37 31 Q40.6 30.2 44.5 31.2',
+          fill: 'none', stroke: HAIR, strokeWidth: 1.8, strokeLinecap: 'round',
+        }),
+        h('path', {
+          d: 'M21.4 39.2 Q24 41.3 26.6 39.2',
+          fill: 'none', stroke: '#1D232C', strokeWidth: 1.8, strokeLinecap: 'round',
+        }),
+        h('path', {
+          d: 'M37.4 39.2 Q40 41.3 42.6 39.2',
+          fill: 'none', stroke: '#1D232C', strokeWidth: 1.8, strokeLinecap: 'round',
+        }),
+        h('circle', { cx: 21.2, cy: 45.8, r: 2.3, fill: '#DD8B94', fillOpacity: 0.38 }),
+        h('circle', { cx: 42.8, cy: 45.8, r: 2.3, fill: '#DD8B94', fillOpacity: 0.38 }),
+        h('path', {
+          d: 'M32.1 40.8 Q31.2 43 32.7 43.5',
+          fill: 'none', stroke: '#BC7C59', strokeWidth: 1.25, strokeLinecap: 'round',
+        }),
+        h('path', {
+          d: 'M29.2 46.7 Q32 48.7 34.8 46.7',
+          fill: 'none', stroke: '#74343C', strokeWidth: 1.9, strokeLinecap: 'round',
+        }),
+      ),
+      h('g', { key: 'tea', className: 'lwg-tea' },
+        h('g', { className: 'lwg-cup' },
+          h('ellipse', {
+            cx: 46.25, cy: 46.5, rx: 4.75, ry: 1.35,
+            fill: '#FFFBF0', stroke: '#265763', strokeWidth: 1.3,
+          }),
+          h('path', {
+            d: 'M41.5 46.5 H51 V53.4 Q51 56 48.5 56 H44 Q41.5 56 41.5 53.4 Z',
+            fill: '#FFF5DF', stroke: '#265763', strokeWidth: 1.5, strokeLinejoin: 'round',
+          }),
+          h('path', {
+            d: 'M51 49 H53 Q54.8 49 54.8 51 Q54.8 53.2 53 53.2 H51',
+            fill: 'none', stroke: '#265763', strokeWidth: 1.5, strokeLinecap: 'round',
+          }),
+        ),
+        h('g', { className: 'lwg-steam', fill: 'none', strokeLinecap: 'round' },
+          h('path', {
+            d: 'M46.4 44.8 C45.5 43.1 47.4 42.3 46.5 40.3',
+            stroke: '#7AB7C1', strokeWidth: 2.4, strokeOpacity: 0.85,
+          }),
+          h('path', {
+            d: 'M49.6 44.8 C48.7 43.1 50.6 42.3 49.7 40.3',
+            stroke: '#7AB7C1', strokeWidth: 2.4, strokeOpacity: 0.85,
+          }),
+          h('path', {
+            d: 'M46.4 44.8 C45.5 43.1 47.4 42.3 46.5 40.3',
+            stroke: '#FFFFFF', strokeWidth: 1.2,
+          }),
+          h('path', {
+            d: 'M49.6 44.8 C48.7 43.1 50.6 42.3 49.7 40.3',
+            stroke: '#FFFFFF', strokeWidth: 1.2,
+          }),
+        ),
+      ),
+      );
+    }
+
+    function portrait(kind) {
+      return kind === 'feng' ? fengPortrait() : guPortrait();
+    }
+
+    const STYLES = `
+.lwg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 2px 10px 2px 2px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  flex: 0 0 auto;
+  cursor: default;
+}
+.lwg-badge--feng {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 42%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 14%, var(--dsw-alias-bg-layer-1));
+}
+.lwg-badge--gu {
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, var(--dsw-alias-bg-layer-1));
+}
+.lwg-badge__portrait {
+  display: inline-flex;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  transform-origin: 50% 70%;
+  animation: lwg-pop .46s cubic-bezier(.2, .8, .2, 1);
+}
+.lwg-badge__portrait svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lwg-badge__label {
+  letter-spacing: .01em;
+}
+@keyframes lwg-pop {
+  0% { transform: scale(.8) rotate(-5deg); }
+  55% { transform: scale(1.08) rotate(3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lwg-badge__portrait { animation: none; }
+}
+`;
+
+    function apply(ctx) {
+      ctx.effect(() => ctx.locale.register(NAMESPACE, DICTIONARIES));
+      const t = ctx.locale.bind(NAMESPACE);
+
+      function LiangwenguBadge() {
+        const [nowMs, setNowMs] = React.useState(() => Date.now());
+        const [locale, setLocale] = React.useState(() => ctx.locale.getLocale().active);
+
+        React.useEffect(() => {
+          const timer = setInterval(() => setNowMs(Date.now()), 15000);
+          const unsubscribe = ctx.locale.subscribe(() => {
+            setLocale(ctx.locale.getLocale().active);
+          });
+          return () => {
+            clearInterval(timer);
+            unsubscribe();
+          };
+        }, []);
+
+        const copy = textsFor(nowMs, locale, t);
+        return h(React.Fragment, null,
+          h('style', { key: 'style' }, STYLES),
+          h('span', {
+            key: 'badge',
+            className: `lwg-badge lwg-badge--${copy.kind}`,
+            title: copy.tooltip,
+            role: 'status',
+            'aria-label': copy.aria,
+            'data-liangwengu-status': copy.kind,
+          },
+          h('span', {
+            key: copy.kind,
+            className: 'lwg-badge__portrait',
+          }, portrait(copy.kind)),
+          h('span', {
+            className: 'lwg-badge__label',
+            'aria-hidden': 'true',
+          }, copy.status)),
+        );
+      }
+
+      ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
+        name: 'conversation.session.header.utilities',
+        id: 'liangwengu-status',
+        order: 5,
+        label: () => t('slotLabel'),
+      }, LiangwenguBadge));
+    }
+
     return {
       inject: ['slots', 'locale'],
       __internals: {
@@ -115,8 +491,10 @@ window.__ModuleLoader__.load({
         statusAt,
         nextSwitch,
         formatSwitchTime,
+        textsFor,
+        portrait,
       },
-      apply() {},
+      apply,
     };
   },
 });
