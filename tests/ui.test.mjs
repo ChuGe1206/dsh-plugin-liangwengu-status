@@ -261,9 +261,12 @@ test('apply 注册右上角插槽与双语文字', () => {
   assert.equal(styleElement.type, 'style');
   const css = styleElement.props.children.join('');
   assert.match(css, /prefers-reduced-motion/);
-  assert.match(css, /@container \(max-width: 1020px\)[\s\S]*?\.lwg-badge__countdown\s*\{\s*display:\s*none;/);
-  assert.match(css, /@container \(max-width: 840px\)[\s\S]*?\.lwg-badge__metrics\s*\{\s*display:\s*none;/);
-  assert.match(css, /@container \(max-width: 640px\)[\s\S]*?\.lwg-badge__label\s*\{\s*display:\s*none;/);
+  assert.match(css, /@container \(max-width: 820px\)[\s\S]*?\.lwg-badge__countdown\s*\{\s*display:\s*none;/);
+  assert.match(css, /@container \(max-width: 660px\)[\s\S]*?\.lwg-badge__metrics\s*\{\s*display:\s*none;/);
+  assert.match(css, /@container \(max-width: 540px\)[\s\S]*?\.lwg-badge__label\s*\{\s*display:\s*none;/);
+  assert.match(css, /\.lwg-badge__metrics\s*\{[^}]*color:\s*var\(--dsw-alias-label-primary\)/);
+  assert.match(css, /\.lwg-popover__hint\s*\{[^}]*color:\s*var\(--dsw-alias-label-primary\)/);
+  assert.match(css, /\.lwg-popover__clock\s*\{[^}]*color:\s*var\(--dsw-alias-label-primary\)/);
   assert.equal(badge.type, 'button');
   assert.equal(badge.props.type, 'button');
   assert.equal(typeof badge.props.onClick, 'function');

@@ -492,7 +492,7 @@ window.__ModuleLoader__.load({
   margin-left: 1px;
   padding-left: 7px;
   border-left: 1px solid var(--dsw-alias-border-l1);
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsw-alias-label-primary);
   font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -556,10 +556,10 @@ window.__ModuleLoader__.load({
   font-weight: 700;
 }
 .lwg-popover__hint {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsw-alias-label-primary);
 }
 .lwg-popover__clock {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsw-alias-label-primary);
   font-variant-numeric: tabular-nums;
 }
 .lwg-popover__countdown {
@@ -578,17 +578,17 @@ window.__ModuleLoader__.load({
 @media (prefers-reduced-motion: reduce) {
   .lwg-badge__portrait { animation: none; }
 }
-@container (max-width: 1020px) {
+@container (max-width: 820px) {
   .lwg-badge__countdown {
     display: none;
   }
 }
-@container (max-width: 840px) {
+@container (max-width: 660px) {
   .lwg-badge__metrics {
     display: none;
   }
 }
-@container (max-width: 640px) {
+@container (max-width: 540px) {
   .lwg-badge {
     padding-right: 2px;
   }
