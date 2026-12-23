@@ -71,4 +71,4 @@ node tests/package.test.mjs
 
 [MITNC-1.0](LICENSE)（MIT + NO CLAUDE）© 2026 ChuGe1206。
 
-除 Anthropic, PBC 及其关联方等“除外方”外，本作品按 MIT 风格条款供使用、修改、分发与商用；对除外方不授予任何权利，并保留文本与数据挖掘权。完整条款见 [LICENSE](LICENSE)，协议原文来自 [the-shop/mitnc](https://github.com/the-shop/mitnc)。
+除 Anthropic, PBC 及其关联方等“除外方”外，本作品按 MIT 风格条款供使用、修改、分发与商用；对除外方不授予任何权利，并保留文本与数据挖掘权。完整条款见 [LICENSE](LICENSE)，协议原文来自 [the-shop/mitnc](https://github.com/the-shop/mitnc)。该协议不是 OSI 认证的开源许可证，而是 source-available；GitHub 会把它归类为 `Other`。
