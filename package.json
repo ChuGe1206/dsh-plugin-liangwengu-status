@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "DSH plugin: Liang Wenfeng / Liang Wengu period indicator with a live Beijing clock and switch countdown.",
   "keywords": [
     "dsh",
@@ -26,6 +27,7 @@
     "./icon": "./icon.svg"
   },
   "files": [
+    "LICENSE",
     "index.js",
     "client.js",
     "cordis.patch.yml",

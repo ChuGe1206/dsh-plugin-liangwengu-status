@@ -4,6 +4,7 @@
 
 ![DSH Plugin](https://img.shields.io/badge/DSH-Plugin-blue)
 ![DeepSeek Harness](https://img.shields.io/badge/DeepSeek-Harness-4d6bfe)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 ## 功能
 
@@ -50,7 +51,7 @@ node tests/ui.test.mjs
 node tests/package.test.mjs
 ```
 
-19 项测试覆盖：峰谷边界、2026/2027 法定节假日、调休周末、UTC 输入、下一次切换、时钟与倒计时格式、每秒刷新、图标、点击浮层、读屏文案、窄栏断点、对比度与包清单。
+20 项测试覆盖：峰谷边界、2026/2027 法定节假日、调休周末、UTC 输入、下一次切换、时钟与倒计时格式、每秒刷新、图标、点击浮层、读屏文案、窄栏断点、对比度、包清单和 MITNC-1.0 许可证元数据。
 
 ## 文件
 
@@ -63,4 +64,11 @@ node tests/package.test.mjs
 | `locale/` | 中英文插件元数据 |
 | `docs/DETAIL.md` | 插件详情与限制 |
 | `icon.svg` | 插件行图标 |
+| `LICENSE` | MITNC-1.0 许可证原文 |
 | `tests/` | Node 测试 |
+
+## License
+
+[MITNC-1.0](LICENSE)（MIT + NO CLAUDE）© 2026 ChuGe1206。
+
+除 Anthropic, PBC 及其关联方等“除外方”外，本作品按 MIT 风格条款供使用、修改、分发与商用；对除外方不授予任何权利，并保留文本与数据挖掘权。完整条款见 [LICENSE](LICENSE)，协议原文来自 [the-shop/mitnc](https://github.com/the-shop/mitnc)。

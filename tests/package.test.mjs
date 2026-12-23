@@ -137,3 +137,22 @@ test('Client 不发起网络请求、不读会话内容，也不直接写 DOM', 
   assert.match(source, /document\.addEventListener\('visibilitychange'/);
   assert.match(source, /window\.addEventListener\('focus', tick\)/);
 });
+
+test('许可证元数据与 MITNC-1.0 原文一致', () => {
+  const manifest = readJson('package.json');
+  const license = read('LICENSE');
+  const readme = read('README.md');
+
+  assert.equal(manifest.license, 'SEE LICENSE IN LICENSE');
+  assert.ok(manifest.files.includes('LICENSE'));
+  assert.match(
+    license,
+    /^MIT \+ NO CLAUDE License \(MITNC-1\.0\)\nSPDX-License-Identifier: LicenseRef-MITNC-1\.0\n\nCopyright \(c\) 2026 ChuGe1206\n/,
+  );
+  assert.match(license, /2\. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS\./);
+  assert.match(license, /3\. DISCLAIMER\./);
+  assert.ok(fs.statSync(path.join(root, 'LICENSE')).size > 4000);
+  assert.match(readme, /License: MITNC-1\.0/);
+  assert.match(readme, /License-MITNC--1\.0-red\.svg/);
+  assert.match(readme, /## License/);
+});
