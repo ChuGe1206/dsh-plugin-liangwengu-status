@@ -195,6 +195,7 @@ test('apply 注册右上角插槽与双语文字', () => {
     'clock',
     'countdown',
     'countdownShort',
+    'aria.status',
   ];
   for (const locale of ['zh', 'en']) {
     const dict = dictionaries.liangwengu?.[locale];
@@ -214,6 +215,7 @@ test('apply 注册右上角插槽与双语文字', () => {
   assert.equal(zh.countdown, '00:38:16');
   assert.equal(zh.clockLine, '当前时间：17:21:44');
   assert.equal(zh.countdownLine, '距切换：00:38:16');
+  assert.equal(zh.announcement, '当前是梁文峰时段。');
   assert.equal(
     zh.tooltip,
     '北京时间 17:21:44 · 当前：梁文峰时段 · 距梁文谷时段还有 00:38:16 · 切换时间：12月23日 周三 18:00',
@@ -231,6 +233,7 @@ test('apply 注册右上角插槽与双语文字', () => {
   assert.equal(en.countdown, '00:38:16');
   assert.equal(en.clockLine, 'Current time: 17:21:44');
   assert.equal(en.countdownLine, 'Switch in: 00:38:16');
+  assert.equal(en.announcement, 'Current period: Liang Wenfeng hours.');
   assert.equal(
     en.tooltip,
     'Beijing time 17:21:44 · Liang Wenfeng hours · Next switch in 00:38:16 → Liang Wengu hours (at Wed, Dec 23, 18:00)',
@@ -291,7 +294,7 @@ test('apply 注册右上角插槽与双语文字', () => {
   assert.equal(countdownSlot.props.className, 'lwg-badge__countdown');
   assert.equal(countdownSlot.props.children[0], '距切换 00:38:16');
   assert.equal(liveRegion.props['aria-live'], 'polite');
-  assert.equal(liveRegion.props.children[0], badge.props['aria-label']);
+  assert.equal(liveRegion.props.children[0], '当前是梁文峰时段。');
 
   fakeReact.resetHooks();
   fakeReact.__stateOverrides = [now, 'zh', true];

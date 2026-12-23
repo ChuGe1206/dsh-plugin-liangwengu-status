@@ -130,6 +130,7 @@ window.__ModuleLoader__.load({
         slotLabel: '梁文峰 / 梁文谷时段',
         'status.feng': '梁文峰时段',
         'status.gu': '梁文谷时段',
+        'aria.status': '当前是{status}。',
         tooltip: '北京时间 {time} · 当前：{status} · 距{next}还有 {countdown} · 切换时间：{when}',
         'aria.current': '北京时间{time}，当前是{status}。距离{next}还有{countdown}，切换时间：{when}。',
         'hint.feng': '高峰时段',
@@ -144,6 +145,7 @@ window.__ModuleLoader__.load({
         slotLabel: 'Liang Wenfeng / Liang Wengu hours',
         'status.feng': 'Liang Wenfeng hours',
         'status.gu': 'Liang Wengu hours',
+        'aria.status': 'Current period: {status}.',
         tooltip: 'Beijing time {time} · {status} · Next switch in {countdown} → {next} (at {when})',
         'aria.current': 'Beijing time {time}. Current period: {status}. Next switch in {countdown} → {next}, at {when}.',
         'hint.feng': 'Peak hours',
@@ -167,6 +169,7 @@ window.__ModuleLoader__.load({
     function textsFor(nowMs, locale, t) {
       const current = statusAt(nowMs);
       const currentLabel = labelFor(current.kind, t);
+      const announcement = fillTemplate(t('aria.status'), { status: currentLabel });
       const hint = `${t(current.kind === 'feng' ? 'hint.feng' : 'hint.gu')} · ${t('hint.beijing')}`;
       const time = formatClock(nowMs);
       const next = nextSwitch(nowMs);
@@ -177,6 +180,7 @@ window.__ModuleLoader__.load({
           status: currentLabel,
           tooltip: currentLabel,
           aria: currentLabel,
+          announcement,
           hint,
           nextLine: currentLabel,
           time,
@@ -197,6 +201,7 @@ window.__ModuleLoader__.load({
         status: currentLabel,
         tooltip: fillTemplate(t('tooltip'), values),
         aria: fillTemplate(t('aria.current'), values),
+        announcement,
         hint,
         nextLine: fillTemplate(t('nextSwitch'), values),
         time,
@@ -704,7 +709,7 @@ window.__ModuleLoader__.load({
             className: 'lwg-sr-only',
             'aria-live': 'polite',
             'aria-atomic': 'true',
-          }, copy.aria),
+          }, copy.announcement),
           popover,
         );
       }
