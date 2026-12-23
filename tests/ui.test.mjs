@@ -29,22 +29,46 @@ async function loadPluginWithReact() {
   assert.ok(definition, 'client.js must call window.__ModuleLoader__.load');
   const fakeReact = {
     Fragment: 'Fragment',
+    __stateOverrides: [],
+    __stateIndex: 0,
+    resetHooks() {
+      this.__stateOverrides = [];
+      this.__stateIndex = 0;
+    },
     createElement(type, props, ...children) {
-      return { type, props: { ...(props ?? {}), children: children.flat() } };
+      return {
+        type,
+        props: {
+          ...(props ?? {}),
+          children: children.flat().filter((child) => child !== null && child !== undefined && child !== false),
+        },
+      };
     },
     useState(initial) {
-      return [typeof initial === 'function' ? initial() : initial, () => {}];
+      const index = fakeReact.__stateIndex++;
+      const override = fakeReact.__stateOverrides[index];
+      const value = override !== undefined
+        ? override
+        : (typeof initial === 'function' ? initial() : initial);
+      return [value, () => {}];
     },
     useEffect() {},
+    useRef(initial) {
+      return { current: initial ?? null };
+    },
+    useId() {
+      return ':r1:';
+    },
   };
 
-  return definition.factory((id) => {
+  const plugin = definition.factory((id) => {
     if (id === 'react') return fakeReact;
     throw new Error(`unexpected module request: ${id}`);
   });
+  return { plugin, fakeReact };
 }
 
-const plugin = await loadPluginWithReact();
+const { plugin, fakeReact } = await loadPluginWithReact();
 
 test('两个头像都是 64×64 的原创 SVG，并具有不同的主题和关键道具', () => {
   const { portrait } = plugin.__internals;
@@ -158,7 +182,17 @@ test('apply 注册右上角插槽与双语文字', () => {
   activeLocale = 'en';
   assert.equal(registrations[0].options.label(), 'Liang Wenfeng / Liang Wengu hours');
 
-  const expectedKeys = ['slotLabel', 'status.feng', 'status.gu', 'tooltip', 'aria.current'];
+  const expectedKeys = [
+    'slotLabel',
+    'status.feng',
+    'status.gu',
+    'tooltip',
+    'aria.current',
+    'hint.feng',
+    'hint.gu',
+    'hint.beijing',
+    'nextSwitch',
+  ];
   for (const locale of ['zh', 'en']) {
     const dict = dictionaries.liangwengu?.[locale];
     assert.ok(dict, `missing ${locale} dictionary`);
@@ -186,16 +220,26 @@ test('apply 注册右上角插槽与双语文字', () => {
   for (const copy of [zh, en]) {
     assert.doesNotMatch(copy.tooltip, /\{[^}]+\}/);
     assert.doesNotMatch(copy.aria, /\{[^}]+\}/);
+    assert.doesNotMatch(copy.nextLine, /\{[^}]+\}/);
   }
 
   activeLocale = 'zh';
-  const rendered = registrations[0].component();
+  fakeReact.resetHooks();
+  const fakeProps = { useDocumentPortal: () => 'Portal' };
+  const rendered = registrations[0].component(fakeProps);
   assert.equal(rendered.type, 'Fragment');
-  const [styleElement, badge] = rendered.props.children;
+  const [styleElement, badge, liveRegion] = rendered.props.children;
   assert.equal(styleElement.type, 'style');
-  assert.match(styleElement.props.children.join(''), /prefers-reduced-motion/);
-  assert.equal(badge.type, 'span');
-  assert.equal(badge.props.role, 'status');
+  const css = styleElement.props.children.join('');
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /@container \(max-width: 640px\)[\s\S]*?\.lwg-badge__label\s*\{\s*display:\s*none;/);
+  assert.equal(badge.type, 'button');
+  assert.equal(badge.props.type, 'button');
+  assert.equal(typeof badge.props.onClick, 'function');
+  assert.equal(typeof badge.props.onBlur, 'function');
+  assert.equal(typeof badge.props.onKeyDown, 'function');
+  assert.equal(badge.props['aria-expanded'], false);
+  assert.equal(typeof badge.props['aria-controls'], 'string');
   assert.match(badge.props.title, /^当前：梁文(?:峰|谷)时段 · 下次切换：/);
   assert.match(badge.props['aria-label'], /^当前是梁文(?:峰|谷)时段。下次切换：/);
   const [portraitSlot, label] = badge.props.children;
@@ -211,4 +255,21 @@ test('apply 注册右上角插槽与双语文字', () => {
     label.props.children[0],
     badge.props['data-liangwengu-status'] === 'feng' ? '梁文峰时段' : '梁文谷时段',
   );
+  assert.equal(liveRegion.props['aria-live'], 'polite');
+  assert.equal(liveRegion.props.children[0], badge.props['aria-label']);
+
+  fakeReact.resetHooks();
+  fakeReact.__stateOverrides = [Date.parse('2026-12-23T17:21:44+08:00'), 'zh', true];
+  const opened = registrations[0].component(fakeProps);
+  const portal = opened.props.children.find((child) => child?.type === 'Portal');
+  assert.ok(portal, 'opened badge must render its hint through the document portal');
+  const popover = portal.props.children[0];
+  assert.equal(popover.props.role, 'tooltip');
+  assert.equal(popover.props.id, badge.props['aria-controls']);
+  assert.match(popover.props.style.positionAnchor, /^--lwg-/);
+  assert.equal(popover.props.style.positionAnchor, badge.props.style.anchorName);
+  const [title, hint, nextLine] = popover.props.children;
+  assert.equal(title.props.children[0], '梁文峰时段');
+  assert.equal(hint.props.children[0], '高峰时段 · 北京时间');
+  assert.equal(nextLine.props.children[0], '下次切换：12月23日 周三 18:00 → 梁文谷时段');
 });

@@ -116,6 +116,10 @@ window.__ModuleLoader__.load({
         'status.gu': '梁文谷时段',
         tooltip: '当前：{status} · 下次切换：{when} → {next}',
         'aria.current': '当前是{status}。下次切换：{when}，切换到{next}。',
+        'hint.feng': '高峰时段',
+        'hint.gu': '空闲时段',
+        'hint.beijing': '北京时间',
+        nextSwitch: '下次切换：{when} → {next}',
       },
       en: {
         slotLabel: 'Liang Wenfeng / Liang Wengu hours',
@@ -123,6 +127,10 @@ window.__ModuleLoader__.load({
         'status.gu': 'Liang Wengu hours',
         tooltip: 'Now: {status} · Next switch: {when} → {next}',
         'aria.current': 'Current period: {status}. Next switch: {when}, to {next}.',
+        'hint.feng': 'Peak hours',
+        'hint.gu': 'Off-peak hours',
+        'hint.beijing': 'Beijing time',
+        nextSwitch: 'Next switch: {when} → {next}',
       },
     };
 
@@ -137,6 +145,7 @@ window.__ModuleLoader__.load({
     function textsFor(nowMs, locale, t) {
       const current = statusAt(nowMs);
       const currentLabel = labelFor(current.kind, t);
+      const hint = `${t(current.kind === 'feng' ? 'hint.feng' : 'hint.gu')} · ${t('hint.beijing')}`;
       const next = nextSwitch(nowMs);
       if (!next) {
         return {
@@ -144,6 +153,8 @@ window.__ModuleLoader__.load({
           status: currentLabel,
           tooltip: currentLabel,
           aria: currentLabel,
+          hint,
+          nextLine: currentLabel,
         };
       }
       const values = {
@@ -156,6 +167,8 @@ window.__ModuleLoader__.load({
         status: currentLabel,
         tooltip: fillTemplate(t('tooltip'), values),
         aria: fillTemplate(t('aria.current'), values),
+        hint,
+        nextLine: fillTemplate(t('nextSwitch'), values),
       };
     }
 
@@ -382,11 +395,14 @@ window.__ModuleLoader__.load({
 
     const STYLES = `
 .lwg-badge {
+  appearance: none;
+  -webkit-appearance: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   box-sizing: border-box;
   height: 30px;
+  margin: 0;
   padding: 2px 10px 2px 2px;
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 999px;
@@ -396,10 +412,15 @@ window.__ModuleLoader__.load({
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
+  text-align: left;
   white-space: nowrap;
   user-select: none;
   flex: 0 0 auto;
-  cursor: default;
+  cursor: pointer;
+}
+.lwg-badge:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 2px;
 }
 .lwg-badge--feng {
   border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 42%, var(--dsw-alias-border-l1));
@@ -425,6 +446,57 @@ window.__ModuleLoader__.load({
 .lwg-badge__label {
   letter-spacing: .01em;
 }
+.lwg-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.lwg-popover {
+  position: fixed;
+  z-index: 1200;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px 10px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-overlay);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: normal;
+  top: 56px;
+  right: 16px;
+  top: calc(anchor(bottom) + 6px);
+  right: anchor(right);
+}
+.lwg-popover--feng {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 48%, var(--dsw-alias-border-l1));
+}
+.lwg-popover--gu {
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, var(--dsw-alias-border-l1));
+}
+.lwg-popover__title {
+  font-weight: 700;
+}
+.lwg-popover__hint {
+  color: var(--dsw-alias-label-secondary);
+}
+.lwg-popover__next {
+  font-variant-numeric: tabular-nums;
+}
 @keyframes lwg-pop {
   0% { transform: scale(.8) rotate(-5deg); }
   55% { transform: scale(1.08) rotate(3deg); }
@@ -433,15 +505,30 @@ window.__ModuleLoader__.load({
 @media (prefers-reduced-motion: reduce) {
   .lwg-badge__portrait { animation: none; }
 }
+@container (max-width: 640px) {
+  .lwg-badge {
+    padding-right: 2px;
+  }
+  .lwg-badge__label {
+    display: none;
+  }
+}
 `;
 
     function apply(ctx) {
       ctx.effect(() => ctx.locale.register(NAMESPACE, DICTIONARIES));
       const t = ctx.locale.bind(NAMESPACE);
 
-      function LiangwenguBadge() {
+      function LiangwenguBadge(props) {
+        const Portal = props.useDocumentPortal();
         const [nowMs, setNowMs] = React.useState(() => Date.now());
         const [locale, setLocale] = React.useState(() => ctx.locale.getLocale().active);
+        const [open, setOpen] = React.useState(false);
+        const buttonRef = React.useRef(null);
+        const panelRef = React.useRef(null);
+        const reactId = String(React.useId()).replace(/[^\w-]/g, '');
+        const anchorName = `--lwg-${reactId}`;
+        const popoverId = `lwg-status-popover-${reactId}`;
 
         React.useEffect(() => {
           const timer = setInterval(() => setNowMs(Date.now()), 15000);
@@ -454,15 +541,58 @@ window.__ModuleLoader__.load({
           };
         }, []);
 
+        React.useEffect(() => {
+          if (!open) return undefined;
+          const handlePointerDown = (event) => {
+            const target = event.target;
+            if (buttonRef.current?.contains(target) || panelRef.current?.contains(target)) return;
+            setOpen(false);
+          };
+          document.addEventListener('pointerdown', handlePointerDown, true);
+          return () => document.removeEventListener('pointerdown', handlePointerDown, true);
+        }, [open]);
+
         const copy = textsFor(nowMs, locale, t);
+        const handleBlur = (event) => {
+          const next = event.relatedTarget;
+          if (next && (buttonRef.current?.contains(next) || panelRef.current?.contains(next))) return;
+          setOpen(false);
+        };
+        const popover = open && Portal
+          ? h(Portal, {
+            onKeyDown: (event) => {
+              if (event.key === 'Escape') setOpen(false);
+            },
+          },
+          h('div', {
+            ref: panelRef,
+            id: popoverId,
+            role: 'tooltip',
+            className: `lwg-popover lwg-popover--${copy.kind}`,
+            style: { positionAnchor: anchorName },
+          },
+          h('span', { className: 'lwg-popover__title' }, copy.status),
+          h('span', { className: 'lwg-popover__hint' }, copy.hint),
+          h('span', { className: 'lwg-popover__next' }, copy.nextLine)))
+          : null;
+
         return h(React.Fragment, null,
           h('style', { key: 'style' }, STYLES),
-          h('span', {
+          h('button', {
             key: 'badge',
+            ref: buttonRef,
+            type: 'button',
             className: `lwg-badge lwg-badge--${copy.kind}`,
             title: copy.tooltip,
-            role: 'status',
             'aria-label': copy.aria,
+            'aria-expanded': open,
+            'aria-controls': popoverId,
+            onClick: () => setOpen((value) => !value),
+            onBlur: handleBlur,
+            onKeyDown: (event) => {
+              if (event.key === 'Escape') setOpen(false);
+            },
+            style: { anchorName },
             'data-liangwengu-status': copy.kind,
           },
           h('span', {
@@ -473,6 +603,13 @@ window.__ModuleLoader__.load({
             className: 'lwg-badge__label',
             'aria-hidden': 'true',
           }, copy.status)),
+          h('span', {
+            key: 'live',
+            className: 'lwg-sr-only',
+            'aria-live': 'polite',
+            'aria-atomic': 'true',
+          }, copy.aria),
+          popover,
         );
       }
 

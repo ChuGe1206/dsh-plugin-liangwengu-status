@@ -5,7 +5,7 @@
 - **梁文峰时段**：暖橙色太阳背景，黑框眼镜理工男的头发翘成小山峰，镜片后的眼睛亮晶晶。
 - **梁文谷时段**：冷青色月亮背景，同一个角色头发塌成山谷，闭眼端着一杯冒热气的茶。
 
-徽章文字会同步显示「梁文峰时段」或「梁文谷时段」。把鼠标停在徽章上，可以看到当前时段、下次切换的具体时间及切换后的状态；读屏用户会得到同样的信息。徽章每 15 秒校对一次时间，跨时段时头像会轻弹一下；启用系统的“减少动态效果”时不播放动画。插件只在浏览器本地计算，不发起网络请求，不读取或上报会话内容。
+徽章文字会同步显示「梁文峰时段」或「梁文谷时段」。把鼠标停在徽章上会看到系统提示；**点击徽章**（或用键盘聚焦后按 Enter / 空格）会展开一块说明浮层，写明这是高峰还是空闲时段、使用的是北京时间，以及下次切换的具体时间和切换后的状态。浮层可用 Esc、移开焦点或点击别处关闭。窄窗口下徽章自动收起文字、只留下头像，完整信息仍保留在悬停提示、浮层和读屏名称里。徽章每 15 秒校对一次时间，跨时段时头像会轻弹一下；启用系统的“减少动态效果”时不播放动画。插件只在浏览器本地计算，不发起网络请求，不读取或上报会话内容。
 
 ## 判定规则
 
@@ -27,6 +27,6 @@
 
 ## English
 
-This bundle adds a small pill to the top-right session utilities. It shows an original cartoon portrait and either **Liang Wenfeng hours** (peak, warm orange, mountain-shaped hair) or **Liang Wengu hours** (off-peak, cool teal, valley-shaped hair with a cup of tea). Hover text gives the next switch time. Everything is computed locally in Beijing time; no network requests and no session content are read.
+This bundle adds a small pill to the top-right session utilities. It shows an original cartoon portrait and either **Liang Wenfeng hours** (peak, warm orange, mountain-shaped hair) or **Liang Wengu hours** (off-peak, cool teal, valley-shaped hair with a cup of tea). Hovering gives a native tooltip; clicking, tapping, or focusing the button and pressing Enter/Space opens a short panel with the peak/off-peak meaning, Beijing time, and the next switch time. On narrow headers the label collapses to just the portrait while the accessible name keeps the full message. Everything is computed locally in Beijing time; no network requests and no session content are read.
 
 Peak is Monday–Friday (excluding Chinese statutory holidays) 09:00–12:00 and 14:00–18:00 Beijing time. All other times, including weekends and holidays, are off-peak. The embedded holiday calendar only covers the published 2026 and 2027 State Council schedules; later years are treated as ordinary workdays until the table is updated.
