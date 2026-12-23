@@ -1,8 +1,10 @@
 {
-  "name": "@local/liangwengu-status",
+  "name": "dsh-plugin-liangwengu-status",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "license": "SEE LICENSE IN LICENSE",
   "description": "DSH plugin: Liang Wenfeng / Liang Wengu period indicator with a live Beijing clock and switch countdown.",
   "keywords": [

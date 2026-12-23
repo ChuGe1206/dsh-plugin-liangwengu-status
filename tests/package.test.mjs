@@ -9,12 +9,13 @@ const root = path.resolve(here, '..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const readJson = (name) => JSON.parse(read(name));
 
-test('manifest 声明了本地 bundle、客户端入口和运行版本', () => {
+test('manifest 声明了可发布 bundle、客户端入口和运行版本', () => {
   const manifest = readJson('package.json');
 
-  assert.equal(manifest.name, '@local/liangwengu-status');
+  assert.equal(manifest.name, 'dsh-plugin-liangwengu-status');
   assert.equal(manifest.version, '1.0.0');
-  assert.equal(manifest.private, true);
+  assert.ok(!manifest.private, 'publishable package must not be private');
+  assert.deepEqual(manifest.publishConfig, { access: 'public' });
   assert.equal(manifest.type, 'module');
   assert.equal(manifest.engines.dsh, '^0.3.0-rc.5');
   assert.deepEqual(manifest.exports, {
@@ -38,6 +39,7 @@ test('manifest 声明了本地 bundle、客户端入口和运行版本', () => {
     'locale/*.json',
     'docs/DETAIL.md',
     'icon.svg',
+    'LICENSE',
   ]) {
     assert.ok(manifest.files.includes(expected), `files must include ${expected}`);
   }
@@ -59,7 +61,7 @@ test('bundle 所需的入口、Host 占位和 patch 都存在且可加载', asyn
   const patch = read('cordis.patch.yml');
   assert.match(patch, /-\s*insert:/);
   assert.match(patch, /id:\s*liangwengu-status/);
-  assert.match(patch, /name:\s*['"]@local\/liangwengu-status['"]/);
+  assert.match(patch, /name:\s*['"]dsh-plugin-liangwengu-status['"]/);
 
   const host = await import(`${pathToFileURL(path.join(root, 'index.js')).href}?t=${Date.now()}`);
   assert.equal(typeof host.apply, 'function');
@@ -131,7 +133,7 @@ test('Client 不发起网络请求、不读会话内容，也不直接写 DOM', 
   }
 
   assert.match(source, /conversation\.session\.header\.utilities/);
-  assert.match(source, /id:\s*'@local\/liangwengu-status'/);
+  assert.match(source, /id:\s*'dsh-plugin-liangwengu-status'/);
   assert.match(source, /ctx\.slots\.register/);
   assert.match(source, /setInterval\(tick,\s*TICK_MS\)/);
   assert.match(source, /document\.addEventListener\('visibilitychange'/);
@@ -155,4 +157,15 @@ test('许可证元数据与 MITNC-1.0 原文一致', () => {
   assert.match(readme, /License: MITNC-1\.0/);
   assert.match(readme, /License-MITNC--1\.0-red\.svg/);
   assert.match(readme, /## License/);
+});
+
+test('README 提供打包安装命令，不再要求手工复制目录', () => {
+  const readme = read('README.md');
+
+  assert.match(
+    readme,
+    /dsh plugin --profile desktop add https:\/\/github\.com\/ChuGe1206\/dsh-plugin-liangwengu-status\/releases\/download\/v1\.0\.0\/dsh-plugin-liangwengu-status-1\.0\.0\.tgz/,
+  );
+  assert.doesNotMatch(readme, /将本目录放到本地/);
+  assert.match(readme, /包名：`dsh-plugin-liangwengu-status`/);
 });

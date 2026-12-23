@@ -20,17 +20,29 @@
 ## 插件标记
 
 - 仓库 topics：`dsh-plugin`、`dsh`、`deepseek-harness`、`deepseek`、`ui-plugin`、`plugin`、`countdown`
-- 包名：`@local/liangwengu-status`
+- 包名：`dsh-plugin-liangwengu-status`
 - 清单：`package.json` 中的 `dsh.bundle` 与 `dsh.client`
 - 宿主版本基线：`^0.3.0-rc.5`
 
 ## 安装
 
-需要 DeepSeek Harness Desktop（运行版本基线 `0.3.0-rc.5`）。
+需要 DeepSeek Harness 0.3.0-rc.5 或兼容版本。
 
-1. 将本目录放到本地，例如 `C:\Users\<你>\.dsh\im\liangwengu-status`。
-2. 在 DeepSeek Harness 中打开 **插件 / Plugins**，选择添加本地目录（或让 Agent 用 `plugin_manager` 的 `install_bundle` 安装该目录）。
-3. 重新打开会话或刷新客户端，右上角即可看到徽章。
+### 通过 `dsh plugin` 命令安装
+
+在安装了 `dsh` CLI 的机器上，直接安装本仓库 GitHub Release 的预构建包：
+
+```sh
+dsh plugin --profile desktop add https://github.com/ChuGe1206/dsh-plugin-liangwengu-status/releases/download/v1.0.0/dsh-plugin-liangwengu-status-1.0.0.tgz
+```
+
+把 `desktop` 换成你实际使用的 profile（普通的 `dsh web` 通常是 `web`），然后重启或刷新 DSH 界面。升级时把 URL 里的版本号换成新 Release 的版本号重新执行即可。
+
+### 在桌面端安装
+
+如果 `dsh` 不在 PATH 上，可以在 DeepSeek Harness Desktop 的 **插件 / Plugins → 添加插件** 里粘贴同一个 GitHub Release tarball URL；经过插件市场审核收录后，也可以直接在市场里安装。
+
+包名已经使用未占用的 npm 名称 `dsh-plugin-liangwengu-status`，并移除了 `private` 限制，后续也可以发布到 npm；当前版本以 GitHub Release tarball 为安装来源。
 
 ## 时段规则
 
@@ -51,7 +63,7 @@ node tests/ui.test.mjs
 node tests/package.test.mjs
 ```
 
-20 项测试覆盖：峰谷边界、2026/2027 法定节假日、调休周末、UTC 输入、下一次切换、时钟与倒计时格式、每秒刷新、图标、点击浮层、读屏文案、窄栏断点、对比度、包清单和 MITNC-1.0 许可证元数据。
+21 项测试覆盖：峰谷边界、2026/2027 法定节假日、调休周末、UTC 输入、下一次切换、时钟与倒计时格式、每秒刷新、图标、点击浮层、读屏文案、窄栏断点、对比度、包清单、打包安装文档和 MITNC-1.0 许可证元数据。
 
 ## 文件
 
