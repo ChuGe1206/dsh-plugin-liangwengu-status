@@ -164,8 +164,9 @@ test('README 提供打包安装命令，不再要求手工复制目录', () => {
 
   assert.match(
     readme,
-    /dsh plugin --profile desktop add https:\/\/github\.com\/ChuGe1206\/dsh-plugin-liangwengu-status\/releases\/download\/v1\.0\.0\/dsh-plugin-liangwengu-status-1\.0\.0\.tgz/,
+    /dsh plugin --profile web add https:\/\/github\.com\/ChuGe1206\/dsh-plugin-liangwengu-status\/releases\/download\/v1\.0\.0\/dsh-plugin-liangwengu-status-1\.0\.0\.tgz/,
   );
   assert.doesNotMatch(readme, /将本目录放到本地/);
+  assert.match(readme, /桌面应用独占管理/);
   assert.match(readme, /包名：`dsh-plugin-liangwengu-status`/);
 });

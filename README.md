@@ -28,19 +28,19 @@
 
 需要 DeepSeek Harness 0.3.0-rc.5 或兼容版本。
 
-### 通过 `dsh plugin` 命令安装
+### 通过 `dsh plugin` 命令安装（CLI profile）
 
-在安装了 `dsh` CLI 的机器上，直接安装本仓库 GitHub Release 的预构建包：
+在安装了 `dsh` CLI 的机器上，对 CLI 使用的 profile 直接安装本仓库 GitHub Release 的预构建包：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/ChuGe1206/dsh-plugin-liangwengu-status/releases/download/v1.0.0/dsh-plugin-liangwengu-status-1.0.0.tgz
+dsh plugin --profile web add https://github.com/ChuGe1206/dsh-plugin-liangwengu-status/releases/download/v1.0.0/dsh-plugin-liangwengu-status-1.0.0.tgz
 ```
 
-把 `desktop` 换成你实际使用的 profile（普通的 `dsh web` 通常是 `web`），然后重启或刷新 DSH 界面。升级时把 URL 里的版本号换成新 Release 的版本号重新执行即可。
+把 `web` 换成你实际使用的 CLI profile，然后重启或刷新 DSH。`desktop` profile 由 Electron 桌面应用独占管理，CLI 会拒绝操作它；桌面端请使用下面的方法。升级时把 URL 里的版本号换成新 Release 的版本号重新执行即可。
 
 ### 在桌面端安装
 
-如果 `dsh` 不在 PATH 上，可以在 DeepSeek Harness Desktop 的 **插件 / Plugins → 添加插件** 里粘贴同一个 GitHub Release tarball URL；经过插件市场审核收录后，也可以直接在市场里安装。
+在 DeepSeek Harness Desktop 中打开 **插件 / Plugins → 添加插件**，粘贴同一个 GitHub Release tarball URL 即可（支持包名、Git 地址、tarball 和本地目录）。安装 `dshmarket` 后，经过插件市场审核收录也可以直接在市场里一键安装。
 
 包名已经使用未占用的 npm 名称 `dsh-plugin-liangwengu-status`，并移除了 `private` 限制，后续也可以发布到 npm；当前版本以 GitHub Release tarball 为安装来源。
 
