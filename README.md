@@ -18,7 +18,7 @@
 
 ## 插件标记
 
-- 仓库 topic：`dsh-plugin`、`dsh`、`deepseek-harness`
+- 仓库 topics：`dsh-plugin`、`dsh`、`deepseek-harness`、`deepseek`、`ui-plugin`、`plugin`、`countdown`
 - 包名：`@local/liangwengu-status`
 - 清单：`package.json` 中的 `dsh.bundle` 与 `dsh.client`
 - 宿主版本基线：`^0.3.0-rc.5`
