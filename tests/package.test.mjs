@@ -13,11 +13,11 @@ test('manifest 声明了可发布 bundle、客户端入口和运行版本', () =
   const manifest = readJson('package.json');
 
   assert.equal(manifest.name, 'dsh-plugin-liangwengu-status');
-  assert.equal(manifest.version, '1.0.0');
+  assert.equal(manifest.version, '1.1.0');
   assert.ok(!manifest.private, 'publishable package must not be private');
   assert.deepEqual(manifest.publishConfig, { access: 'public' });
   assert.equal(manifest.type, 'module');
-  assert.equal(manifest.engines.dsh, '^0.3.0-rc.5');
+  assert.equal(manifest.engines.dsh, '^0.3.0-rc.5 || ^0.4.0-rc.1');
   assert.deepEqual(manifest.exports, {
     '.': './index.js',
     './client': './client.js',
@@ -164,7 +164,7 @@ test('README 提供打包安装命令，不再要求手工复制目录', () => {
 
   assert.match(
     readme,
-    /dsh plugin --profile web add https:\/\/github\.com\/ChuGe1206\/dsh-plugin-liangwengu-status\/releases\/download\/v1\.0\.0\/dsh-plugin-liangwengu-status-1\.0\.0\.tgz/,
+    /dsh plugin --profile web add https:\/\/github\.com\/ChuGe1206\/dsh-plugin-liangwengu-status\/releases\/download\/v1\.1\.0\/dsh-plugin-liangwengu-status-1\.1\.0\.tgz/,
   );
   assert.doesNotMatch(readme, /将本目录放到本地/);
   assert.match(readme, /桌面应用独占管理/);

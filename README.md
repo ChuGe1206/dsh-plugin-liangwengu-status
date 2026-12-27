@@ -22,18 +22,18 @@
 - 仓库 topics：`dsh-plugin`、`dsh`、`deepseek-harness`、`deepseek`、`ui-plugin`、`plugin`、`countdown`
 - 包名：`dsh-plugin-liangwengu-status`
 - 清单：`package.json` 中的 `dsh.bundle` 与 `dsh.client`
-- 宿主版本基线：`^0.3.0-rc.5`
+- 宿主版本兼容范围：`^0.3.0-rc.5 || ^0.4.0-rc.1`
 
 ## 安装
 
-需要 DeepSeek Harness 0.3.0-rc.5 或兼容版本。
+适配 DeepSeek Harness 0.4.0-rc.1，并保留对 0.3.0-rc.5 的兼容。
 
 ### 通过 `dsh plugin` 命令安装（CLI profile）
 
 在安装了 `dsh` CLI 的机器上，对 CLI 使用的 profile 直接安装本仓库 GitHub Release 的预构建包：
 
 ```sh
-dsh plugin --profile web add https://github.com/ChuGe1206/dsh-plugin-liangwengu-status/releases/download/v1.0.0/dsh-plugin-liangwengu-status-1.0.0.tgz
+dsh plugin --profile web add https://github.com/ChuGe1206/dsh-plugin-liangwengu-status/releases/download/v1.1.0/dsh-plugin-liangwengu-status-1.1.0.tgz
 ```
 
 把 `web` 换成你实际使用的 CLI profile，然后重启或刷新 DSH。`desktop` profile 由 Electron 桌面应用独占管理，CLI 会拒绝操作它；桌面端请使用下面的方法。升级时把 URL 里的版本号换成新 Release 的版本号重新执行即可。
